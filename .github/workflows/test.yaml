@@ -18,7 +18,13 @@ jobs:
           python-version: '3.12'
 
       - name: Install system dependencies
-        run: sudo apt-get install -y libasound2-dev libjack-dev
+        # `apt-get update` is required: the runner image ships a stale package
+        # index, so without refreshing it apt still asks the mirror for
+        # libasound2-dev 1.2.6.1-1ubuntu1.2, which has been superseded and
+        # removed from the pool -> 404 Not Found.
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y libasound2-dev libjack-dev
 
       - name: Install Python dependencies
         run: pip install flake8 pytest mido python-rtmidi
